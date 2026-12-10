@@ -55,13 +55,13 @@
     <tbody>
     {% for item in recommendations %}
       <tr>
-        <td class="vehicle">
+        <td class="vehicle"><div class="vehicle-cell">
           {{ thumbnail(item) }}
           <div>
             <a class="title" href="{{ item.url }}" target="_blank" rel="noopener">{{ item.title }}</a>
             <a class="kind" href="{{ url_for('vehicle', doc_id=item.id) }}">Details &amp; similar</a>
           </div>
-        </td>
+            </div></td>
         <td>{{ source_badge(item.source) }}</td>
         <td class="cats">{{ categories(item) }}</td>
         <td>{{ value(item.transmission) }}</td>

@@ -5,21 +5,29 @@
 
 {% block content %}
 <form class="search" method="get" action="{{ url_for('index') }}" id="search-form">
-  <div class="search-bar">
-    <label class="visually-hidden" for="q">Search vehicles</label>
-    <input type="search" id="q" name="q" value="{{ query }}" placeholder="Try “family SUV with luggage space”" autofocus>
-    <label class="visually-hidden" for="in">Search in</label>
-    <select id="in" name="in" title="Where to look for the words">
-      <option value="all" {{ 'selected' if mode != 'title' }}>Everything</option>
-      <option value="title" {{ 'selected' if mode == 'title' }}>Title only</option>
-    </select>
-    <button type="submit">Search</button>
+  {% set home = not query and not active_filters and not min_seats and not min_bags and page == 1 %}
+  <div class="hero {{ 'hero-home' if home }}">
+    {% if home %}
+    <h1>Find the right rental car</h1>
+    <p class="hero-sub">One search across the fleets of SIXT, Hertz, Avis and Lurento.</p>
+    {% endif %}
+    <div class="search-bar">
+      <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+      <label class="visually-hidden" for="q">Search vehicles</label>
+      <input type="search" id="q" name="q" value="{{ query }}" placeholder="Try “family SUV with luggage space”" {{ 'autofocus' if home }}>
+      <label class="visually-hidden" for="in">Search in</label>
+      <select id="in" name="in" title="Where to look for the words">
+        <option value="all" {{ 'selected' if mode != 'title' }}>Everything</option>
+        <option value="title" {{ 'selected' if mode == 'title' }}>Title only</option>
+      </select>
+      <button type="submit">Search</button>
+    </div>
+    {% if not query %}
+    <p class="examples">
+      {% for example in examples %}<a href="?{{ {'q': example}|urlencode }}">{{ example }}</a>{% endfor %}
+    </p>
+    {% endif %}
   </div>
-  {% if not query %}
-  <p class="examples">Examples:
-    {% for example in examples %}<a href="?{{ {'q': example}|urlencode }}">{{ example }}</a>{% endfor %}
-  </p>
-  {% endif %}
 
   <div class="layout">
     <details class="filters" id="filters" open>
@@ -118,20 +126,20 @@
         <tbody>
         {% for doc in result.documents %}
           <tr>
-            <td class="vehicle">
+            <td class="vehicle"><div class="vehicle-cell">
               {{ thumbnail(doc) }}
               <div>
                 <a class="title" href="{{ doc.url }}" target="_blank" rel="noopener">{{ doc.title }}</a>
                 <span class="kind">{{ 'Vehicle model' if doc.doc_type == 'model' else 'Category / brand page' }}{% if doc.country %} · {{ doc.country[:3]|join(', ') }}{% if doc.country|length > 3 %} +{{ doc.country|length - 3 }}{% endif %}{% endif %}</span>
               </div>
-            </td>
+            </div></td>
             <td class="snippet"><div class="snippet-clamp">{% if doc.snippet %}{{ doc.snippet|safe }}{% else %}<span class="muted">{{ (doc.description or '')|truncate(190) }}</span>{% endif %}</div></td>
             <td>{{ source_badge(doc.source) }}</td>
             <td class="cats">{{ categories(doc) }}</td>
             <td>{{ value(doc.transmission) }}</td>
             <td class="num">{{ value(doc.seats) }}</td>
             <td class="num">{{ value(doc.bags) }}</td>
-            <td class="more"><a href="{{ url_for('vehicle', doc_id=doc.id) }}" title="Details and similar vehicles">Details &amp; similar</a></td>
+            <td class="more"><a href="{{ url_for('vehicle', doc_id=doc.id) }}" title="Details and similar vehicles">Similar</a></td>
           </tr>
         {% endfor %}
         </tbody>
@@ -175,13 +183,13 @@
           <tbody>
           {% for doc in recommendations %}
             <tr>
-              <td class="vehicle">
+              <td class="vehicle"><div class="vehicle-cell">
                 {{ thumbnail(doc) }}
                 <div>
                   <a class="title" href="{{ doc.url }}" target="_blank" rel="noopener">{{ doc.title }}</a>
                   <a class="kind" href="{{ url_for('vehicle', doc_id=doc.id) }}">Details &amp; similar</a>
                 </div>
-              </td>
+            </div></td>
               <td>{{ source_badge(doc.source) }}</td>
               <td class="cats">{{ categories(doc) }}</td>
               <td>{{ value(doc.transmission) }}</td>
