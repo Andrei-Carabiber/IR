@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% from "_macros.html" import source_badge, thumbnail, categories, value %}
+
+{% block title %}{{ doc.title }} · Car Rental Search{% endblock %}
+
+{% block content %}
+<p class="back"><a href="{{ url_for('index') }}" onclick="if (document.referrer.startsWith(location.origin)) { history.back(); return false; }">← Back to results</a></p>
+
+<article class="detail">
+  <header class="detail-head">
+    {% if doc.image %}<img class="detail-image" src="{{ doc.image }}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">{% endif %}
+    <div>
+      <h1>{{ doc.title }}</h1>
+      <p class="detail-meta">
+        {{ source_badge(doc.source) }}
+        <span>{{ 'Vehicle model' if doc.doc_type == 'model' else 'Category / brand page' }}</span>
+        {{ categories(doc) }}
+      </p>
+      <p><a class="button" href="{{ doc.url }}" target="_blank" rel="noopener">Open on {{ doc.source }} ↗</a></p>
+    </div>
+  </header>
+
+  <div class="detail-body">
+    <section class="specs">
+      <h2>Specifications</h2>
+      <dl>
+        {% for label, field in [('Make', doc.make), ('Model', doc.model), ('Transmission', doc.transmission), ('Fuel', doc.fuel), ('Seats', doc.seats), ('Doors', doc.doors), ('Bags', doc.bags)] %}
+          {% if field %}<dt>{{ label }}</dt><dd>{{ field }}</dd>{% endif %}
+        {% endfor %}
+        {% if doc.country %}<dt>Offered in</dt><dd>{{ doc.country|join(', ') }}</dd>{% endif %}
+      </dl>
+      {% if doc.specs %}
+      <h3>As listed by {{ doc.source }}</h3>
+      <ul class="raw-specs">{% for item in doc.specs %}<li>{{ item }}</li>{% endfor %}</ul>
+      {% endif %}
+    </section>
+    <section class="description">
+      <h2>Description</h2>
+      <p>{{ doc.text or doc.description }}</p>
+    </section>
+  </div>
+</article>
+
+<section class="recommendations" id="similar">
+  <h2>Similar vehicles</h2>
+  {% if recommendations %}
+  <p class="how">Chosen automatically: vehicles whose descriptions use the words most typical of this one, with
+    preference for the same category, make, gearbox and seat count. The last column says what each one shares.</p>
+  <div class="table-wrap">
+  <table class="results-table compact">
+    <thead>
+      <tr><th scope="col">Vehicle</th><th scope="col">Website</th><th scope="col">Category</th>
+        <th scope="col">Gearbox</th><th scope="col" class="num">Seats</th><th scope="col" class="num">Bags</th><th scope="col">Recommended because</th></tr>
+    </thead>
+    <tbody>
+    {% for item in recommendations %}
+      <tr>
+        <td class="vehicle">
+          {{ thumbnail(item) }}
+          <div>
+            <a class="title" href="{{ item.url }}" target="_blank" rel="noopener">{{ item.title }}</a>
+            <a class="kind" href="{{ url_for('vehicle', doc_id=item.id) }}">Details &amp; similar</a>
+          </div>
+        </td>
+        <td>{{ source_badge(item.source) }}</td>
+        <td class="cats">{{ categories(item) }}</td>
+        <td>{{ value(item.transmission) }}</td>
+        <td class="num">{{ value(item.seats) }}</td>
+        <td class="num">{{ value(item.bags) }}</td>
+        <td class="because">{{ item.reasons|join(' · ') }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <p class="muted">No similar vehicles found.</p>
+  {% endif %}
+</section>
+{% endblock %}

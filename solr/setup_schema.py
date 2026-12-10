@@ -51,7 +51,7 @@ FIELDS = [
     # searched text
     {"name": "title", **TEXT},
     {"name": "description", **TEXT},
-    # term vectors (with positions and offsets) serve MoreLikeThis and highlighting
+    # term vectors (with positions and offsets) serve MoreLikeThis (recommendations) and highlighting
     {"name": "text", **TEXT, "termVectors": True, "termPositions": True, "termOffsets": True},
     {"name": "specs", **TEXT, "multiValued": True},
     {"name": "make_text", **TEXT, "stored": False},

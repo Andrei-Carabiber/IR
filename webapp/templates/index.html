@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+{% from "_macros.html" import source_badge, thumbnail, categories, value %}
+
+{% block title %}{% if query %}{{ query }} · {% endif %}Car Rental Search{% endblock %}
+
+{% block content %}
+<form class="search" method="get" action="{{ url_for('index') }}" id="search-form">
+  <div class="search-bar">
+    <label class="visually-hidden" for="q">Search vehicles</label>
+    <input type="search" id="q" name="q" value="{{ query }}" placeholder="Try “family SUV with luggage space”" autofocus>
+    <label class="visually-hidden" for="in">Search in</label>
+    <select id="in" name="in" title="Where to look for the words">
+      <option value="all" {{ 'selected' if mode != 'title' }}>Everything</option>
+      <option value="title" {{ 'selected' if mode == 'title' }}>Title only</option>
+    </select>
+    <button type="submit">Search</button>
+  </div>
+  {% if not query %}
+  <p class="examples">Examples:
+    {% for example in examples %}<a href="?{{ {'q': example}|urlencode }}">{{ example }}</a>{% endfor %}
+  </p>
+  {% endif %}
+
+  <div class="layout">
+    <details class="filters" id="filters" open>
+      <summary>
+        <h2>Filters</h2>
+        {% if active_filters or min_seats or min_bags %}<a href="?{{ {'q': query, 'in': mode}|urlencode }}">Clear all</a>{% endif %}
+      </summary>
+
+      {% for name, label in facet_definitions %}
+        {% set counts = result.facets.get(name, []) %}
+        {% if counts %}
+        <fieldset>
+          <legend>{{ label }}</legend>
+          <div class="options {{ 'scroll' if counts|length > 8 }}">
+          {% for option, count in counts %}
+            <label>
+              <input type="checkbox" name="{{ name }}" value="{{ option }}"
+                     {{ 'checked' if option in filters.get(name, []) }} onchange="this.form.submit()">
+              <span>{{ facet_labels.get(option, option) }}</span>
+              <span class="count">{{ count }}</span>
+            </label>
+          {% endfor %}
+          </div>
+        </fieldset>
+        {% endif %}
+      {% endfor %}
+
+      <fieldset>
+        <legend>Space</legend>
+        <label class="number">At least
+          <select name="seats" onchange="this.form.submit()">
+            <option value="">any</option>
+            {% for n in [2, 4, 5, 7, 8, 9] %}<option value="{{ n }}" {{ 'selected' if min_seats == n }}>{{ n }}</option>{% endfor %}
+          </select> seats
+        </label>
+        <label class="number">At least
+          <select name="bags" onchange="this.form.submit()">
+            <option value="">any</option>
+            {% for n in [1, 2, 3, 4, 5] %}<option value="{{ n }}" {{ 'selected' if min_bags == n }}>{{ n }}</option>{% endfor %}
+          </select> bags
+        </label>
+      </fieldset>
+      <noscript><button type="submit">Apply filters</button></noscript>
+    </details>
+    <script>
+      // on narrow screens the filters start folded so the results are visible first
+      if (window.matchMedia("(max-width: 900px)").matches) document.getElementById("filters").removeAttribute("open");
+    </script>
+
+    <section class="results" aria-live="polite">
+      {% if error %}
+        <p class="notice error">{{ error }}</p>
+      {% else %}
+      <div class="results-head">
+        <p class="summary">
+          {% if result.total %}
+            <strong>{{ result.total }}</strong> {{ 'result' if result.total == 1 else 'results' }}
+            {% if query %}for <q>{{ query }}</q>{% if mode == 'title' %} in titles{% endif %}{% endif %}
+            {% if pages > 1 %}· page {{ page }} of {{ pages }}{% endif %}
+          {% else %}
+            No results{% if query %} for <q>{{ query }}</q>{% endif %}
+          {% endif %}
+        </p>
+        <label class="sort">Sort by
+          <select name="sort" onchange="this.form.submit()">
+            {% for key, (label, _) in sorts.items() %}<option value="{{ key }}" {{ 'selected' if sort == key }}>{{ label }}</option>{% endfor %}
+          </select>
+        </label>
+      </div>
+
+      {% if active_filters or min_seats or min_bags %}
+      <p class="active-filters">
+        {% for name, option in active_filters %}
+          <a class="chip removable" href="{{ without_filter(name, option) }}" title="Remove this filter">{{ facet_labels.get(option, option) }} ×</a>
+        {% endfor %}
+        {% if min_seats %}<a class="chip removable" href="{{ url_with(seats=None) }}">{{ min_seats }}+ seats ×</a>{% endif %}
+        {% if min_bags %}<a class="chip removable" href="{{ url_with(bags=None) }}">{{ min_bags }}+ bags ×</a>{% endif %}
+      </p>
+      {% endif %}
+
+      {% if result.documents %}
+      <div class="table-wrap">
+      <table class="results-table">
+        <thead>
+          <tr>
+            <th scope="col">Vehicle</th>
+            <th scope="col">Matching text</th>
+            <th scope="col">Website</th>
+            <th scope="col">Category</th>
+            <th scope="col">Gearbox</th>
+            <th scope="col" class="num">Seats</th>
+            <th scope="col" class="num">Bags</th>
+            <th scope="col"><span class="visually-hidden">More</span></th>
+          </tr>
+        </thead>
+        <tbody>
+        {% for doc in result.documents %}
+          <tr>
+            <td class="vehicle">
+              {{ thumbnail(doc) }}
+              <div>
+                <a class="title" href="{{ doc.url }}" target="_blank" rel="noopener">{{ doc.title }}</a>
+                <span class="kind">{{ 'Vehicle model' if doc.doc_type == 'model' else 'Category / brand page' }}{% if doc.country %} · {{ doc.country[:3]|join(', ') }}{% if doc.country|length > 3 %} +{{ doc.country|length - 3 }}{% endif %}{% endif %}</span>
+              </div>
+            </td>
+            <td class="snippet"><div class="snippet-clamp">{% if doc.snippet %}{{ doc.snippet|safe }}{% else %}<span class="muted">{{ (doc.description or '')|truncate(190) }}</span>{% endif %}</div></td>
+            <td>{{ source_badge(doc.source) }}</td>
+            <td class="cats">{{ categories(doc) }}</td>
+            <td>{{ value(doc.transmission) }}</td>
+            <td class="num">{{ value(doc.seats) }}</td>
+            <td class="num">{{ value(doc.bags) }}</td>
+            <td class="more"><a href="{{ url_for('vehicle', doc_id=doc.id) }}" title="Details and similar vehicles">Details &amp; similar</a></td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      </div>
+
+      {% if pages > 1 %}
+      <nav class="pagination" aria-label="Result pages">
+        {% if page > 1 %}<a href="{{ url_with(page=page - 1) }}">← Previous</a>{% endif %}
+        {% for number in range(1, pages + 1) %}
+          {% if number == page %}<span class="current">{{ number }}</span>
+          {% elif number <= 2 or number > pages - 2 or (number - page)|abs <= 2 %}<a href="{{ url_with(page=number) }}">{{ number }}</a>
+          {% elif number == 3 or number == pages - 2 %}<span class="gap">…</span>{% endif %}
+        {% endfor %}
+        {% if page < pages %}<a href="{{ url_with(page=page + 1) }}">Next →</a>{% endif %}
+      </nav>
+      {% endif %}
+
+      {% elif query or active_filters or min_seats or min_bags %}
+        <div class="notice">
+          <p>Nothing matches{% if query %} <q>{{ query }}</q>{% endif %}{% if active_filters or min_seats or min_bags %} with these filters{% endif %}.</p>
+          <ul>
+            {% if active_filters or min_seats or min_bags %}<li><a href="?{{ {'q': query, 'in': mode}|urlencode }}">Remove the filters</a></li>{% endif %}
+            {% if mode == 'title' %}<li><a href="{{ url_with(**{'in': 'all'}) }}">Search in the full text instead of titles only</a></li>{% endif %}
+            <li>Use fewer or more general words, for example <a href="?q=SUV">SUV</a> or <a href="?q=convertible">convertible</a>.</li>
+          </ul>
+        </div>
+      {% endif %}
+
+      {% if recommendations %}
+      <section class="recommendations">
+        <h2>You may also like</h2>
+        <p class="how">Vehicles that are not in the list above but are similar to its top results: they share a
+          category, gearbox, make or seat count, and are described with the same characteristic words.</p>
+        <div class="table-wrap">
+        <table class="results-table compact">
+          <thead>
+            <tr><th scope="col">Vehicle</th><th scope="col">Website</th><th scope="col">Category</th>
+              <th scope="col">Gearbox</th><th scope="col" class="num">Seats</th><th scope="col">Recommended because</th></tr>
+          </thead>
+          <tbody>
+          {% for doc in recommendations %}
+            <tr>
+              <td class="vehicle">
+                {{ thumbnail(doc) }}
+                <div>
+                  <a class="title" href="{{ doc.url }}" target="_blank" rel="noopener">{{ doc.title }}</a>
+                  <a class="kind" href="{{ url_for('vehicle', doc_id=doc.id) }}">Details &amp; similar</a>
+                </div>
+              </td>
+              <td>{{ source_badge(doc.source) }}</td>
+              <td class="cats">{{ categories(doc) }}</td>
+              <td>{{ value(doc.transmission) }}</td>
+              <td class="num">{{ value(doc.seats) }}</td>
+              <td class="because">Similar to <em>{{ doc.because.title }}</em><br><span class="muted">{{ doc.reasons|join(' · ') }}</span></td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+        </div>
+      </section>
+      {% endif %}
+      {% endif %}
+    </section>
+  </div>
+</form>
+{% endblock %}

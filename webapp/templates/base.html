@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Car Rental Search{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="{{ url_for('index') }}">Car Rental Search</a>
+    <span class="tagline">Rental vehicles from SIXT, Hertz, Avis and Lurento in one place</span>
+  </header>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="site-footer">
+    Information Retrieval course project · Descriptions and images belong to the linked providers.
+    Prices and availability are not shown: check the provider's page.
+  </footer>
+</body>
+</html>

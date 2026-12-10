@@ -37,7 +37,7 @@ def vehicle_image(soup) -> str | None:
     """The cut-out vehicle picture (a PNG); the og:image is the same on every page."""
     for image in soup.find_all("img", src=True):
         if "img.sixt.com" in image["src"] and image["src"].endswith(".png"):
-            return image["src"]
+            return re.sub(r"img\.sixt\.com/\d+/", "img.sixt.com/400/", image["src"])  # 400 px wide rendition
     return None
 
 

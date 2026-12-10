@@ -1,0 +1,16 @@
+{% macro source_badge(source) %}<span class="badge source-{{ source|lower }}">{{ source }}</span>{% endmacro %}
+
+{% macro thumbnail(doc) %}
+  {% if doc.image %}
+    <img class="thumb" src="{{ doc.image }}" alt="" loading="lazy" referrerpolicy="no-referrer"
+         onerror="this.style.visibility='hidden'">
+  {% else %}
+    <span class="thumb thumb-empty" aria-hidden="true"></span>
+  {% endif %}
+{% endmacro %}
+
+{% macro categories(doc) %}
+  {% for category in doc.category or [] %}<span class="chip">{{ category }}</span>{% else %}<span class="muted">–</span>{% endfor %}
+{% endmacro %}
+
+{% macro value(v) %}{% if v is none or v == '' %}<span class="muted">–</span>{% else %}{{ v }}{% endif %}{% endmacro %}
