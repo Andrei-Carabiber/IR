@@ -24,9 +24,11 @@ npm-debug.log*
 .env.*
 !.env.example
 
-# Crawler output and caches
+# Crawler output and caches (only the merged collection is kept in git)
 data/raw/
 data/cache/
+data/*.jsonl
+!data/vehicles.jsonl
 .scrapy/
 *.log
 
