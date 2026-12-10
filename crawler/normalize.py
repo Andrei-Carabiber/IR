@@ -116,6 +116,9 @@ def text_blocks(root: Tag, tags: tuple[str, ...] = ("h2", "h3", "h4", "p", "li")
         if element.name == "li" and element.find(("p", "li")):
             continue  # its children are collected on their own
         text = clean(element.get_text(" ", strip=True))
+        link = element.find("a")
+        if link and len(text) < 60 and clean(link.get_text(" ", strip=True)) == text:
+            continue  # a bare link: menus, country lists, "see also" rows
         # some pages render the same sentence twice inside one block
         half = len(text) // 2
         if half > 20 and text[:half].strip() == text[half:].strip():

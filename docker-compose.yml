@@ -1,0 +1,14 @@
+services:
+  solr:
+    image: solr:9.7
+    container_name: car-rental-solr
+    ports:
+      - "8983:8983"
+    volumes:
+      - solr_data:/var/solr
+    # creates the "vehicles" core on first start (from Solr's default configset);
+    # the schema is then defined by solr/setup_schema.py
+    command: solr-precreate vehicles
+
+volumes:
+  solr_data:

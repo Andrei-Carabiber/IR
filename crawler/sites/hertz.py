@@ -12,7 +12,7 @@ from typing import Iterator
 from urllib.parse import parse_qs, quote, urlsplit
 
 from ..fetch import Fetcher
-from ..normalize import (clean, document, first_int, infer_categories, make_id, normalize_fuel,
+from ..normalize import (OTHER_BODY_TYPES, clean, document, first_int, infer_categories, make_id, normalize_fuel,
                          normalize_transmission, soup_of)
 
 NAME = "Hertz"
@@ -32,7 +32,7 @@ SIPP_SIZE = {"M": "Mini", "N": "Mini", "E": "Economy", "H": "Economy", "C": "Com
              "X": "Special"}
 SIPP_BODY = {"W": "Station Wagon", "V": "Van & Minivan", "K": "Van & Minivan", "S": "Sports Car",
              "T": "Convertible", "F": "SUV & 4x4", "J": "SUV & 4x4", "G": "SUV & 4x4", "P": "Pickup & Truck",
-             "Q": "Pickup & Truck", "E": "Sports Car", "N": "Convertible", "L": "Sedan"}
+             "Q": "Pickup & Truck", "N": "Convertible", "L": "Sedan"}
 SIPP_TRANSMISSION = {"M": "Manual", "N": "Manual", "C": "Manual", "A": "Automatic", "B": "Automatic",
                      "D": "Automatic"}
 SIPP_FUEL = {"D": "Diesel", "Q": "Diesel", "H": "Hybrid", "I": "Hybrid", "E": "Electric", "C": "Electric",
@@ -107,6 +107,8 @@ def parse(url: str, html: str) -> Iterator[dict]:
         body_text = sipp_text.partition(",")[2]
         categories = [category for category in infer_categories(body_text)
                       if category not in ("Luxury", "Electric & Hybrid")]
+        categories += [category for category in infer_categories(name)  # "Mini Cooper Cabrio"
+                       if category in OTHER_BODY_TYPES and category not in categories]
         body = SIPP_BODY.get(sipp[1:2])
         if body and body not in categories:
             categories.append(body)
