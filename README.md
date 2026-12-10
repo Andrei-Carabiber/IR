@@ -80,6 +80,8 @@ Flask, server-rendered. `search.py` holds all Solr queries.
 
 - Ranking: eDisMax over `title^4 make^3 category^3 specs^2 description^1.5 text`, with a phrase boost.
   A seat count in the query ("7 seater") boosts vehicles with at least that many seats.
+- Short queries require every word to match. If that finds nothing ("bmw red"), the query is run again with
+  optional words and the page says so.
 - Filters use multi-select faceting: the counts of a filter ignore its own selection.
 - Snippets come from Solr's unified highlighter.
 - Recommendations: Solr's MoreLikeThis query picks the most characteristic terms (tf-idf) of a vehicle's title and

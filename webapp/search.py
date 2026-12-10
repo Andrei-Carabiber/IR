@@ -46,6 +46,7 @@ class SearchResult:
     total: int = 0
     documents: list[dict] = field(default_factory=list)
     facets: dict[str, list[tuple[str, int]]] = field(default_factory=dict)
+    relaxed: bool = False  # no document had all the query words, so some were made optional
 
 
 def solr(handler: str, params: dict) -> dict:
@@ -120,6 +121,12 @@ def search(query: str, *, mode: str = "all", filters: dict[str, list[str]] | Non
         params["fq"].append(f"bags:[{int(min_bags)} TO *]")
 
     data = solr("select", params)
+    relaxed = False
+    if data["response"]["numFound"] == 0 and len(words.split()) > 1:
+        # No document contains all the words ("bmw red"): ask again with every
+        # word optional. Documents matching more of the words still rank first.
+        data = solr("select", {**params, "mm": "1"})
+        relaxed = data["response"]["numFound"] > 0
     highlighting = data.get("highlighting", {})
     documents = data["response"]["docs"]
     for doc in documents:
@@ -128,7 +135,7 @@ def search(query: str, *, mode: str = "all", filters: dict[str, list[str]] | Non
     facets: dict[str, list[tuple[str, int]]] = {}
     for name, counts in data.get("facet_counts", {}).get("facet_fields", {}).items():
         facets[name] = list(zip(counts[::2], counts[1::2]))
-    return SearchResult(total=data["response"]["numFound"], documents=documents, facets=facets)
+    return SearchResult(total=data["response"]["numFound"], documents=documents, facets=facets, relaxed=relaxed)
 
 
 def snippet(highlights: dict, doc: dict) -> str:

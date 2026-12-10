@@ -81,6 +81,11 @@
       {% endif %}
     </p>
 
+    {% if result.relaxed %}
+    <p class="relaxed">No vehicle matches all the words in <strong>{{ query }}</strong>.
+      Showing results that match some of them, best matches first.</p>
+    {% endif %}
+
     {% if filtered %}
     <p class="active-filters">
       {% for name, option in active_filters %}
