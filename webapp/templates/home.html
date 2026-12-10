@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block body_class %}landing{% endblock %}
+{% block header %}{% endblock %}
+
+{% block content %}
+<div class="landing-box">
+  <div class="wordmark">
+    {% include "_logo.html" %}
+    <h1>Car Rental Search</h1>
+  </div>
+
+  <form class="search-bar search-bar-large" id="search-form" method="get" action="{{ url_for('index') }}" role="search">
+    <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+    <label class="visually-hidden" for="q">Search vehicles</label>
+    <input type="search" id="q" name="q" placeholder="Search rental vehicles" autocomplete="off" autofocus>
+    <label class="visually-hidden" for="in">Search in</label>
+    <select id="in" name="in" title="Where to look for the words">
+      <option value="all">Everything</option>
+      <option value="title">Title only</option>
+    </select>
+  </form>
+
+  <div class="landing-actions">
+    <button type="submit" form="search-form">Search</button>
+    <a class="button secondary" href="{{ url_for('index', browse=1) }}">Browse all vehicles</a>
+  </div>
+
+  {% if error %}
+    <p class="notice error">{{ error }}</p>
+  {% else %}
+  <p class="landing-try">Try
+    {% for example in examples %}<a href="?{{ {'q': example}|urlencode }}">{{ example }}</a>{% if not loop.last %}<span aria-hidden="true">·</span>{% endif %}{% endfor %}
+  </p>
+  <p class="landing-stats">{{ '{:,}'.format(result.total) }} vehicles and category pages from
+    {% for source, count in result.facets.get('source', []) %}{{ source }}{% if not loop.last %}{{ ' and ' if loop.revindex == 2 else ', ' }}{% endif %}{% endfor %}
+  </p>
+  {% endif %}
+</div>
+{% endblock %}

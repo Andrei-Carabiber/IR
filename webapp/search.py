@@ -139,6 +139,8 @@ def snippet(highlights: dict, doc: dict) -> str:
             passage = passage.strip()
             if "<mark>" in passage and passage not in passages:
                 passages.append(passage)
+        if passages:
+            break  # the other fields repeat what the main text says
     if passages:
         return " … ".join(passages[:2])
     return ""
