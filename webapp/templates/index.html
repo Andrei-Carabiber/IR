@@ -156,7 +156,7 @@
         <p>Your search{% if query %} – <strong>{{ query }}</strong> –{% endif %} did not match any vehicles{% if filtered %} with these filters{% endif %}.</p>
         <p class="muted">Suggestions:</p>
         <ul>
-          {% if filtered %}<li><a href="{{ home_url or '?' ~ {'q': query, 'in': mode}|urlencode }}">Remove the filters</a></li>{% endif %}
+          {% if filtered %}<li><a href="{{ ('?' ~ {'q': query, 'in': mode, 'browse': 1}|urlencode) if browse else (home_url or '?' ~ {'q': query, 'in': mode}|urlencode) }}">Remove the filters</a></li>{% endif %}
           {% if mode == 'title' %}<li><a href="{{ url_with(**{'in': 'all'}) }}">Search names and descriptions instead of vehicle names only</a></li>{% endif %}
           <li>Make sure all words are spelled correctly.</li>
           <li>Try fewer or more general words, such as <a href="?q=SUV">SUV</a> or <a href="?q=convertible">convertible</a>.</li>
