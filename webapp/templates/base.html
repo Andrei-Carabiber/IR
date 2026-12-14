@@ -17,9 +17,9 @@
       <label class="visually-hidden" for="q">Search vehicles</label>
       <input type="search" id="q" name="q" value="{{ query|default('') }}" placeholder="Search rental vehicles" autocomplete="off">
       <label class="visually-hidden" for="in">Search in</label>
-      <select id="in" name="in" title="Where to look for the words">
-        <option value="all" {{ 'selected' if mode|default('all') != 'title' }}>Everything</option>
-        <option value="title" {{ 'selected' if mode|default('all') == 'title' }}>Title only</option>
+      <select id="in" name="in" title="Look for the words in everything known about a vehicle (name, category, specifications, description) or only in its name">
+        <option value="all" {{ 'selected' if mode|default('all') != 'title' }}>Names &amp; descriptions</option>
+        <option value="title" {{ 'selected' if mode|default('all') == 'title' }}>Vehicle names only</option>
       </select>
       <button type="submit" aria-label="Search">
         <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>

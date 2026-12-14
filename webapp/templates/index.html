@@ -8,6 +8,10 @@
 {% if browse %}<input type="hidden" name="browse" value="1" form="search-form">{% endif %}
 {% for selected in filters.get('source', []) %}<input type="hidden" name="source" value="{{ selected }}" form="search-form">{% endfor %}
 {% set filtered = active_filters or min_seats or min_bags %}
+{% set filter_count = active_filters|length + (1 if min_seats else 0) + (1 if min_bags else 0) %}
+{# nothing typed and nothing found: taking the filters away leads back to the home screen, not to a list of everything #}
+{% set home_url = url_for('index') if not query and not result.documents else none %}
+{% set last_filter_url = home_url if filter_count == 1 else none %}
 
 {# websites as tabs, the way a search engine separates its verticals #}
 <nav class="tabs" aria-label="Website">
@@ -26,7 +30,7 @@
   <details class="filters" id="filters" open>
     <summary>
       <h2>Filters</h2>
-      {% if filtered %}<a href="?{{ {'q': query, 'in': mode, 'browse': 1 if browse else ''}|urlencode }}">Clear all</a>{% endif %}
+      {% if filtered %}<a href="{{ home_url or '?' ~ {'q': query, 'in': mode, 'browse': 1 if browse else ''}|urlencode }}">Clear all</a>{% endif %}
     </summary>
 
     {% for name, label in facet_definitions if name != 'source' %}
@@ -76,7 +80,7 @@
     {% else %}
     <p class="stats">
       {% if result.total %}
-        {% if page > 1 %}Page {{ page }} of {% endif %}{{ 'About ' if result.total > 20 }}{{ '{:,}'.format(result.total) }} {{ 'result' if result.total == 1 else 'results' }}{% if mode == 'title' and query %} in titles{% endif %}
+        {% if page > 1 %}Page {{ page }} of {% endif %}{{ 'About ' if result.total > 20 }}{{ '{:,}'.format(result.total) }} {{ 'result' if result.total == 1 else 'results' }}{% if mode == 'title' and query %} in vehicle names{% endif %}
         ({{ '%.2f'|format(seconds) }} seconds)
       {% endif %}
     </p>
@@ -89,10 +93,10 @@
     {% if filtered %}
     <p class="active-filters">
       {% for name, option in active_filters %}
-        <a class="chip removable" href="{{ without_filter(name, option) }}" title="Remove this filter">{{ facet_labels.get(option, option) }} ×</a>
+        <a class="chip removable" href="{{ last_filter_url or without_filter(name, option) }}" title="Remove this filter">{{ facet_labels.get(option, option) }} ×</a>
       {% endfor %}
-      {% if min_seats %}<a class="chip removable" href="{{ url_with(seats=None) }}">{{ min_seats }}+ seats ×</a>{% endif %}
-      {% if min_bags %}<a class="chip removable" href="{{ url_with(bags=None) }}">{{ min_bags }}+ bags ×</a>{% endif %}
+      {% if min_seats %}<a class="chip removable" href="{{ last_filter_url or url_with(seats=None) }}">{{ min_seats }}+ seats ×</a>{% endif %}
+      {% if min_bags %}<a class="chip removable" href="{{ last_filter_url or url_with(bags=None) }}">{{ min_bags }}+ bags ×</a>{% endif %}
     </p>
     {% endif %}
 
@@ -128,7 +132,7 @@
           <td>{{ value(doc.transmission) }}</td>
           <td class="num">{{ value(doc.seats) }}</td>
           <td class="num">{{ value(doc.bags) }}</td>
-          <td class="more"><a href="{{ url_for('vehicle', doc_id=doc.id) }}" title="Details and similar vehicles">Similar</a></td>
+          <td class="more"><a href="{{ url_for('vehicle', doc_id=doc.id, _anchor='similar') }}" title="See vehicles similar to this one">Similar</a></td>
         </tr>
       {% endfor %}
       </tbody>
@@ -152,8 +156,8 @@
         <p>Your search{% if query %} – <strong>{{ query }}</strong> –{% endif %} did not match any vehicles{% if filtered %} with these filters{% endif %}.</p>
         <p class="muted">Suggestions:</p>
         <ul>
-          {% if filtered %}<li><a href="?{{ {'q': query, 'in': mode}|urlencode }}">Remove the filters</a></li>{% endif %}
-          {% if mode == 'title' %}<li><a href="{{ url_with(**{'in': 'all'}) }}">Search the full text instead of titles only</a></li>{% endif %}
+          {% if filtered %}<li><a href="{{ home_url or '?' ~ {'q': query, 'in': mode}|urlencode }}">Remove the filters</a></li>{% endif %}
+          {% if mode == 'title' %}<li><a href="{{ url_with(**{'in': 'all'}) }}">Search names and descriptions instead of vehicle names only</a></li>{% endif %}
           <li>Make sure all words are spelled correctly.</li>
           <li>Try fewer or more general words, such as <a href="?q=SUV">SUV</a> or <a href="?q=convertible">convertible</a>.</li>
         </ul>

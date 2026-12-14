@@ -9,7 +9,7 @@ Carabiber Luca Andrei, Scoglio Matias, Siliprandi Gabriele
 
 - Searches vehicle model and category pages across the four websites, ranked by relevance.
 - **Tabular results**: vehicle, matching text, website, category, gearbox, seats and bags, with a link to the original page.
-- **Filtering**: search everywhere or in titles only; filter by website, vehicle category, transmission, fuel, page type, Hertz fleet country, minimum seats and minimum bags.
+- **Filtering**: search names and descriptions or vehicle names only; filter by website, vehicle category, transmission, fuel, page type, Hertz fleet country, minimum seats and minimum bags.
 - **Snippets**: up to three lines of the matching passages with the query terms highlighted.
 - **Automatic recommendation** (complex feature): "You may also like" under the results and "Similar vehicles" on every vehicle page, each with the reason it was recommended.
 

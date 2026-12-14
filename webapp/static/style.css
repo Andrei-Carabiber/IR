@@ -253,7 +253,7 @@ td.more a:hover { background: var(--accent); color: var(--accent-ink); }
 .notice.error { border-color: color-mix(in srgb, var(--avis-ink) 40%, var(--line)); background: var(--avis-bg); color: var(--avis-ink); }
 
 /* ---- recommendations ---- */
-.recommendations { margin-top: 40px; }
+.recommendations { margin-top: 40px; scroll-margin-top: 84px; }  /* lands below the sticky header when linked as #similar */
 .recommendations h2 { font-size: 20px; font-weight: 700; }
 .how { margin: 6px 0 0; color: var(--muted); max-width: 860px; font-size: 14px; }
 .compact td { padding-block: 11px; }
